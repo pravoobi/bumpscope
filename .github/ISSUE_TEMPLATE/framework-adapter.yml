@@ -1,0 +1,8 @@
+name: New framework adapter
+description: Propose or offer an adapter (Vue, Svelte, ...). See docs/adapters.md.
+labels: [adapter]
+body:
+  - type: textarea
+    id: plan
+    attributes: { label: "How would usages, routes and library API be read?", description: "The FrameworkAdapter interface only parses; the core does the diffing." }
+    validations: { required: true }

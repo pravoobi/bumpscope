@@ -1,0 +1,68 @@
+{
+  "name": "bumpscope",
+  "version": "0.0.0",
+  "description": "Which components and routes could a dependency upgrade affect?",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "bumpscope": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepack": "node -e \"require('fs').copyFileSync('../../README.md','README.md')\""
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.12.1",
+    "@angular/compiler": "^22.3.2",
+    "@gitbeaker/rest": "^44.1.10",
+    "@octokit/rest": "^22.0.1",
+    "commander": "^15.1.0",
+    "jiti": "^2.7.0",
+    "pacote": "^22.0.2",
+    "semver": "^7.8.6",
+    "ts-morph": "^28.0.0",
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7",
+    "@vue/compiler-sfc": "^3.5.47"
+  },
+  "devDependencies": {
+    "@bumpscope/agent-acp": "workspace:*",
+    "@bumpscope/ci": "workspace:*",
+    "@bumpscope/core": "workspace:*",
+    "@bumpscope/framework-angular": "workspace:*",
+    "@bumpscope/framework-react": "workspace:*",
+    "@bumpscope/framework-vue": "workspace:*"
+  },
+  "keywords": [
+    "upgrade",
+    "dependencies",
+    "impact-analysis",
+    "react",
+    "angular",
+    "ci",
+    "lockfile",
+    "vue"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pravoobi/bumpscope.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/pravoobi/bumpscope#readme",
+  "bugs": {
+    "url": "https://github.com/pravoobi/bumpscope/issues"
+  }
+}

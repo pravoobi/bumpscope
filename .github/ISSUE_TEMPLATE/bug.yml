@@ -1,0 +1,12 @@
+name: Bug
+description: Crash, wrong exit code, broken report.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: { label: bumpscope, Node and OS versions }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Command, config and what you saw, description: "Use --verbose. Remove anything private." }
+    validations: { required: true }

@@ -1,0 +1,16 @@
+name: False positive / false negative
+description: bumpscope flagged something that is fine, or missed something that broke.
+labels: [rule-quality]
+body:
+  - type: input
+    id: pkg
+    attributes: { label: Package and versions, placeholder: "zustand 4.4.7 -> 5.0.2" }
+    validations: { required: true }
+  - type: textarea
+    id: explain
+    attributes: { label: "Output of `npx bumpscope explain <package>`", render: json }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What should have happened, description: "Which rule, severity or route is wrong, and why." }
+    validations: { required: true }

@@ -1,0 +1,13 @@
+{
+  "name": "@bumpscope/agent-acp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.12.1",
+    "@bumpscope/core": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

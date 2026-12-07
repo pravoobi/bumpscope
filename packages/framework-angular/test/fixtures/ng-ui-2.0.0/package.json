@@ -1,0 +1,1 @@
+{ "name": "@fixture/ng-ui", "version": "2.0.0", "types": "index.d.ts", "peerDependencies": { "@angular/core": "^18.0.0" } }

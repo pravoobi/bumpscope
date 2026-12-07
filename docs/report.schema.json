@@ -1,0 +1,661 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "changeSet": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "head": {
+          "type": "string"
+        },
+        "packageManager": {
+          "type": "string",
+          "enum": [
+            "npm",
+            "pnpm",
+            "yarn",
+            "yarn-berry"
+          ]
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "bump": {
+                "type": "string",
+                "enum": [
+                  "major",
+                  "minor",
+                  "patch",
+                  "prerelease",
+                  "added",
+                  "removed",
+                  "replaced"
+                ]
+              },
+              "direct": {
+                "type": "boolean"
+              },
+              "dependencyType": {
+                "type": "string",
+                "enum": [
+                  "prod",
+                  "dev",
+                  "peer",
+                  "optional"
+                ]
+              },
+              "introducedBy": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "advisoriesFixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "isComponentLibrary": {
+                "type": "boolean"
+              },
+              "isCritical": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "bump",
+              "direct",
+              "introducedBy",
+              "advisoriesFixed",
+              "isComponentLibrary",
+              "isCritical"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "base",
+        "head",
+        "packageManager",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info",
+              "unknown"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "affectedRoutes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "config",
+                    "annotation",
+                    "filesystem",
+                    "mf-exposed"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "file",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "affectedComponents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "global": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "lockfile",
+                    "usage",
+                    "api-diff",
+                    "props-diff",
+                    "manifest",
+                    "token",
+                    "changelog",
+                    "mf-compat",
+                    "perf",
+                    "agent",
+                    "advisory"
+                  ]
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "ref",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "storybookLinks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "agent": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "risk": {
+                "type": "string",
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info",
+                  "unknown"
+                ]
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "behaviouralConcerns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "manualChecks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "route": {
+                      "type": "string"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "steps"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "agent",
+              "risk",
+              "rationale",
+              "behaviouralConcerns",
+              "manualChecks",
+              "citations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "package",
+          "rule",
+          "severity",
+          "confidence",
+          "title",
+          "affectedRoutes",
+          "affectedComponents",
+          "global",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "config",
+                  "annotation",
+                  "filesystem",
+                  "mf-exposed"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "file",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "maxSeverity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info",
+              "unknown"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "perf": {
+            "type": "object",
+            "properties": {
+              "gzipBeforeKb": {
+                "type": "number"
+              },
+              "gzipAfterKb": {
+                "type": "number"
+              },
+              "deltaKb": {
+                "type": "number"
+              },
+              "deltaPct": {
+                "type": "number"
+              },
+              "overBudget": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "gzipBeforeKb",
+              "gzipAfterKb",
+              "deltaKb",
+              "deltaPct",
+              "overBudget"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "route",
+          "maxSeverity",
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lighthouse": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "runs": {
+            "type": "number"
+          },
+          "lcpMs": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "number"
+              },
+              "after": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          "tbtMs": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "number"
+              },
+              "after": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          "cls": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "number"
+              },
+              "after": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          "overBudget": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "route",
+          "url",
+          "runs",
+          "lcpMs",
+          "tbtMs",
+          "cls",
+          "overBudget"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "perf": {
+      "type": "object",
+      "properties": {
+        "totalDeltaKb": {
+          "type": "number"
+        },
+        "totalDeltaPct": {
+          "type": "number"
+        },
+        "duplicates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "versions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "versions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "budgetsExceeded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "totalBeforeKb": {
+          "type": "number"
+        },
+        "totalAfterKb": {
+          "type": "number"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "gzip",
+            "raw"
+          ]
+        },
+        "newDuplicates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "movers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "type": "string"
+              },
+              "deltaKb": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "package",
+              "deltaKb"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "totalDeltaKb",
+        "totalDeltaPct",
+        "duplicates",
+        "budgetsExceeded",
+        "totalBeforeKb",
+        "totalAfterKb",
+        "basis",
+        "newDuplicates",
+        "movers"
+      ],
+      "additionalProperties": false
+    },
+    "mf": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "peer": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "peer",
+          "package",
+          "problem",
+          "severity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "packagesAnalyzed": {
+          "type": "number"
+        },
+        "packagesWithoutTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unresolvedImports": {
+          "type": "number"
+        },
+        "routesDiscovered": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "packagesAnalyzed",
+        "packagesWithoutTypes",
+        "unresolvedImports",
+        "routesDiscovered",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "complete": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tool",
+    "changeSet",
+    "findings",
+    "routes",
+    "coverage",
+    "complete"
+  ],
+  "additionalProperties": false
+}

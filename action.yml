@@ -1,0 +1,61 @@
+name: bumpscope
+description: Which components and routes could this dependency upgrade affect? Posts a sticky pull request comment.
+author: bumpscope
+branding:
+  icon: search
+  color: orange
+
+inputs:
+  version:
+    description: bumpscope version to run (pin it; "latest" is convenient but not reproducible).
+    default: latest
+  fail-on:
+    description: Fail the job at or above this severity (critical, high, medium, low, none).
+    default: critical
+  working-directory:
+    description: Directory of the app (for monorepos).
+    default: "."
+  github-token:
+    description: "Token used to post the comment (the job needs permissions: pull-requests: write)."
+    default: ${{ github.token }}
+  node-version:
+    description: Node version (bumpscope needs 22 or newer).
+    default: "22"
+  args:
+    description: Extra arguments for `bumpscope ci`, e.g. "--config bumpscope.config.ts".
+    default: ""
+  upload-artifact:
+    description: Upload the .bumpscope reports (JSON, Markdown, HTML, Playwright selection) as a workflow artifact.
+    default: "true"
+
+outputs:
+  report-dir:
+    description: Directory containing the reports.
+    value: ${{ inputs.working-directory }}/.bumpscope
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run bumpscope
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      # Inputs go through the environment, never interpolated into the script (avoids script injection).
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        BUMPSCOPE_VERSION: ${{ inputs.version }}
+        BUMPSCOPE_FAIL_ON: ${{ inputs.fail-on }}
+        BUMPSCOPE_ARGS: ${{ inputs.args }}
+      run: |
+        # shellcheck disable=SC2086  # BUMPSCOPE_ARGS is intentionally word-split
+        npx --yes "bumpscope@${BUMPSCOPE_VERSION}" ci --fail-on "${BUMPSCOPE_FAIL_ON}" ${BUMPSCOPE_ARGS}
+
+    - uses: actions/upload-artifact@v4
+      if: ${{ always() && inputs.upload-artifact == 'true' }}
+      with:
+        name: bumpscope-report
+        path: ${{ inputs.working-directory }}/.bumpscope
+        if-no-files-found: ignore

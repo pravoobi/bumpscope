@@ -1,0 +1,28 @@
+# Include from your .gitlab-ci.yml:
+#
+#   include:
+#     - remote: "https://example.com/path/to/bumpscope/templates/gitlab-ci.yml"   # or copy this job
+#
+# Required CI/CD variable (masked): BUMPSCOPE_GITLAB_TOKEN, a project access token with the `api` scope.
+# CI_JOB_TOKEN cannot create merge request notes, so without it the report is only an artifact.
+bumpscope:
+  stage: test
+  image: node:22
+  variables:
+    GIT_DEPTH: "0"              # the merge base must be reachable
+    BUMPSCOPE_VERSION: "latest" # pin this
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - package.json
+        - "**/package.json"
+        - "*lock*"
+        - "**/*lock*"
+  script:
+    - npx --yes "bumpscope@${BUMPSCOPE_VERSION}" ci
+  artifacts:
+    when: always
+    paths:
+      - .bumpscope/
+    reports:
+      codequality: .bumpscope/gl-code-quality-report.json

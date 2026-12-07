@@ -1,0 +1,27 @@
+{
+  "name": "bumpscope-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.13.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm --filter bumpscope build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx packages/cli/src/cli.ts",
+    "schema": "tsx packages/core/scripts/gen-schema.ts",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/semver": "^7.8.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "@changesets/cli": "^3.1.0"
+  }
+}
