@@ -20,7 +20,7 @@ Status: M0 and M1 are done for React (react-router): lockfile diff, API/props/ma
 
 ## Releases
 
-Versioning uses changesets: add one with `pnpm changeset`; merging to `main` opens a "version packages" PR, and merging that publishes `bumpscope` to npm with provenance (needs an `NPM_TOKEN` repository secret and the repository field below set). See `CONTRIBUTING.md`.
+Versioning uses changesets: add one with `pnpm changeset`; merging to `main` opens a "version packages" PR, and publishing to npm is manual (see `CONTRIBUTING.md`).
 
 License: Apache-2.0.
 

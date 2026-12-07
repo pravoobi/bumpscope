@@ -14,3 +14,12 @@ pnpm dev -- analyze --base HEAD~1     # run the CLI from source against the curr
 - Conventional commit messages.
 
 Reporting a wrong result: open a "false positive / false negative" issue and paste the output of `npx bumpscope explain <package>`.
+
+## Releasing
+
+Merging the "version packages" PR (opened by the release workflow) bumps the version and changelog; publishing is manual:
+
+```bash
+git pull && pnpm i --frozen-lockfile && pnpm test
+cd packages/cli && pnpm publish --access public   # prepack builds and copies the README; use pnpm, which rewrites workspace: ranges
+```
