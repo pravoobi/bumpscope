@@ -22,7 +22,7 @@
   "dependencies": {
     "@agentclientprotocol/sdk": "2.12.1",
     "@angular/compiler": "^22.3.2",
-    "@gitbeaker/rest": "^44.1.10",
+    "@gitbeaker/rest": "~43.8.0",
     "@octokit/rest": "^22.0.1",
     "commander": "^15.1.0",
     "jiti": "^2.7.0",
