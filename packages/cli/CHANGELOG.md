@@ -1,5 +1,11 @@
 # bumpscope
 
+## 0.1.1
+
+### Patch Changes
+
+- 4752980: Pin `@gitbeaker/rest` to 43.8 so installs on Node 22 no longer warn about unsupported engines (44.x requires Node >=24.16).
+
 ## 0.1.0
 
 ### Minor Changes
