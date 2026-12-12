@@ -29,7 +29,8 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: pnpm schema && git diff --exit-code docs/report.schema.json
   changeset:
-    if: github.event_name == 'pull_request'
+    # The release workflow's version PR consumes the changesets, so it has none by design.
+    if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
