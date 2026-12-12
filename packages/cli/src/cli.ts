@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
 import {
-  ALL_FORMATS, DEFAULT_FORMATS, ConfigError, analyze, createGitService, createLogger, createPacoteSource, loadConfig, renderMarkdown, renderTerminal, writeReports,
+  ALL_FORMATS, DEFAULT_FORMATS, ConfigError, analyze, createGitService, createLogger, createPacoteSource, loadConfig, readRegistryConfig, renderMarkdown, renderTerminal, writeReports,
   type AnalyzeResult, type Format, type Severity,
 } from "@bumpscope/core";
 import { createAnnotator } from "@bumpscope/agent-acp";
@@ -91,7 +91,9 @@ async function run(opts: Opts, mode: "analyze" | "ci"): Promise<AnalyzeResult | 
     }
   }
 
-  const source = createPacoteSource({ cwd, offline: opts.offline });
+  const registry = readRegistryConfig(cwd);
+  if (registry.files.length) log.debug(`registry config: ${registry.files.join(", ")}`);
+  const source = createPacoteSource({ cwd, offline: opts.offline, registry, privatePackages: config.network.privatePackages });
   const annotator = llmOn
     ? createAnnotator({ agent: agentId, spec: config.llm.agents[agentId]!, cwd, timeoutSec: config.llm.timeoutSec, fallback: config.llm.fallback, log, dryRun: !!opts.llmDryRun, outDir: path.resolve(cwd, opts.out) })
     : undefined;

@@ -14,6 +14,7 @@ import { diffTokens, readTokens } from "./tokens";
 import { mapLimit, type PackageSource } from "./source";
 
 export * from "./source";
+export * from "./registry";
 export { describeApi, diffApi, type ApiSurface, type SymInfo } from "./apidiff";
 export { resolveEntries } from "./entries";
 export { diffManifest } from "./manifest";
@@ -59,7 +60,8 @@ interface TypesSide { entries: Entry[]; name: string; version: string }
 async function atTypesEntries(change: PackageChange, version: string, known: string | undefined, deps: IntelDeps): Promise<TypesSide | undefined> {
   const tName = typesPackageName(change.name);
   const sv = semver.parse(version);
-  if (!sv) return undefined;
+  // A private package has no DefinitelyTyped entry, and asking the public registry for one would disclose its name.
+  if (!sv || deps.source.isPrivate?.(change.name)) return undefined;
   // The project's own @types version if it has one; else the latest patch of the same major.minor, as DefinitelyTyped versions track the typed package.
   const resolved = known ?? (await deps.source.resolve?.(tName, `~${sv.major}.${sv.minor}.0`)) ?? `${sv.major}.${sv.minor}.0`;
   const dir = await deps.source.fetch(tName, resolved);

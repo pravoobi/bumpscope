@@ -1,9 +1,10 @@
 import { parse } from "yaml";
-import { addEdge, addVersion, emptyLockfile, type NormalizedLockfile } from "./types";
+import { addEdge, addOrigin, addVersion, emptyLockfile, type NormalizedLockfile } from "./types";
 
 interface PnpmEntry {
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
+  resolution?: { integrity?: string; tarball?: string };
 }
 
 /** Split a pnpm package key (v5 `/a/1.0.0`, v6 `/a@1.0.0(peer)`, v9 `a@1.0.0(peer)`) into name + version. */
@@ -30,12 +31,12 @@ export function parsePnpmLock(text: string): NormalizedLockfile {
     addVersion(lock, id.name, id.version);
     for (const dep of Object.keys({ ...entry?.dependencies, ...entry?.optionalDependencies })) addEdge(lock, id.name, dep);
   }
-  // v9 `packages` may list versions that have no snapshot (rare); make sure they are present.
-  if (doc.snapshots && doc.packages) {
-    for (const key of Object.keys(doc.packages)) {
-      const id = parsePnpmKey(key);
-      if (id) addVersion(lock, id.name, id.version);
-    }
+  // `packages` holds the resolutions in every version. In v9 it may also list versions that have no snapshot (rare).
+  for (const [key, entry] of Object.entries(doc.packages ?? {})) {
+    const id = parsePnpmKey(key);
+    if (!id) continue;
+    if (doc.snapshots) addVersion(lock, id.name, id.version);
+    addOrigin(lock, id.name, id.version, entry?.resolution?.tarball, entry?.resolution?.integrity);
   }
   return lock;
 }

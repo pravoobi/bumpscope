@@ -1,8 +1,10 @@
-import { addEdge, addVersion, emptyLockfile, type NormalizedLockfile } from "./types";
+import { addEdge, addOrigin, addVersion, emptyLockfile, type NormalizedLockfile } from "./types";
 
 interface NpmPkg {
   name?: string;
   version?: string;
+  resolved?: string;
+  integrity?: string;
   link?: boolean;
   dependencies?: Record<string, unknown>;
   optionalDependencies?: Record<string, string>;
@@ -20,6 +22,7 @@ export function parseNpmLock(text: string): NormalizedLockfile {
       const name = pkg.name ?? p.slice(p.lastIndexOf("node_modules/") + "node_modules/".length);
       if (!pkg.version) continue;
       addVersion(lock, name, pkg.version);
+      addOrigin(lock, name, pkg.version, pkg.resolved, pkg.integrity);
       for (const dep of Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies })) addEdge(lock, name, dep);
     }
     return lock;
@@ -27,7 +30,7 @@ export function parseNpmLock(text: string): NormalizedLockfile {
 
   const walk = (deps: Record<string, NpmPkg> | undefined) => {
     for (const [name, pkg] of Object.entries(deps ?? {})) {
-      if (pkg.version) addVersion(lock, name, pkg.version);
+      if (pkg.version) { addVersion(lock, name, pkg.version); addOrigin(lock, name, pkg.version, pkg.resolved, pkg.integrity); }
       for (const dep of Object.keys(pkg.requires ?? {})) addEdge(lock, name, dep);
       walk(pkg.dependencies as Record<string, NpmPkg> | undefined);
     }

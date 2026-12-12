@@ -16,6 +16,9 @@ Outputs land in `.bumpscope/` (`report.json`, `report.md`, `report.html`). Exit 
 
 Frameworks: React (react-router, Next.js), Angular and Vue (vue-router, Nuxt) adapters.
 
+Private registries: packages are fetched from where your lockfile says they were installed from, using your `.npmrc` /
+`.yarnrc.yml` credentials, and private package names are never sent to public services. See `docs/private-registries.md`.
+
 Status: M0 and M1 are done for React (react-router): lockfile diff, API/props/manifest diff from the package tarballs, JSX prop usage, route mapping and global blast radius. Rules are listed in `docs/rules.md`. CI: sticky PR/MR comments, Playwright route selection and GitLab Code Quality (M2), see `docs/ci-github.md` and `docs/ci-gitlab.md`. See `CLAUDE.md` §15a for what exists and what is next.
 
 ## Releases

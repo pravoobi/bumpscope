@@ -1,7 +1,7 @@
 import path from "node:path";
 import semver from "semver";
 import type { GitService } from "../git";
-import { LOCKFILE_NAMES, parseLockfile, type NormalizedLockfile } from "../lockfiles";
+import { LOCKFILE_NAMES, parseLockfile, type NormalizedLockfile, type PackageOrigin } from "../lockfiles";
 import type { Config } from "../config/schema";
 import type { ChangeSet, PackageChange, PackageManager } from "../types";
 import { matchesAny } from "../util";
@@ -63,6 +63,8 @@ export interface DetectResult {
   headDirect: Set<string>;
   /** Installed versions at head (name → versions), when a lockfile was parsed. */
   headVersions?: Map<string, Set<string>>;
+  /** `name@version` → tarball URL / integrity from the base and head lockfiles. */
+  origins: Map<string, PackageOrigin>;
   complete: boolean;
   notes: string[];
 }
@@ -131,6 +133,7 @@ export async function detectChanges(git: GitService, config: Config, baseRef: st
     changeSet: { base: baseRef, head: headRef, packageManager: pm, changes },
     headDirect: new Set(head.direct.keys()),
     headVersions: head.lock?.versions,
+    origins: new Map([...(base.lock?.origins ?? []), ...(head.lock?.origins ?? [])]),
     complete,
     notes,
   };

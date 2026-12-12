@@ -4,7 +4,7 @@ import type { Config } from "./config/schema";
 import { detectChanges } from "./changes/detector";
 import { WORKTREE, type GitService } from "./git";
 import { buildImpactIndex, globalFiles as computeGlobals } from "./graph";
-import { buildAllIntel, scanTokenRefs, type PackageSource } from "./intel";
+import { buildAllIntel, scanTokenRefs, withOrigins, type PackageSource } from "./intel";
 import { evaluateFederation } from "./mf";
 import { buildBundle, citationChecker, selectCandidates, type Annotator, type EvidenceBundle } from "./agent";
 import { runPerf, staticPerfHints, type CommandRunner, type LighthouseDeps } from "./perf";
@@ -125,11 +125,18 @@ export async function analyze(ctx: Ctx, opts: AnalyzeOptions = {}): Promise<Anal
     );
   }
 
-  // Advisories (opt-in: sends package names and versions to api.osv.dev).
+  // Tarballs come from where the lockfile says they were installed from (private registries included).
+  const source = ctx.source && withOrigins(ctx.source, det.origins);
+  const isPrivate = (c: PackageChange) => matchesAny(c.name, config.network.privatePackages) || !!source?.isPrivate?.(c.name, det.origins.get(`${c.name}@${c.to ?? c.from}`));
+
+  // Advisories (opt-in: sends package names and versions to api.osv.dev). Private packages are never sent.
   if (config.network.osv) {
     if (ctx.offline) notes.push("Advisory lookup (OSV) skipped: --offline.");
     else {
-      const note = await applyAdvisories(changes, ctx.fetch ?? (globalThis.fetch as unknown as FetchLike));
+      const publicChanges = changes.filter((c) => !isPrivate(c));
+      const held = changes.length - publicChanges.length;
+      if (held) notes.push(`Advisory lookup (OSV): ${held} package(s) from private registries were not sent to api.osv.dev.`);
+      const note = await applyAdvisories(publicChanges, ctx.fetch ?? (globalThis.fetch as unknown as FetchLike));
       if (note) notes.push(note);
     }
   }
@@ -138,10 +145,10 @@ export async function analyze(ctx: Ctx, opts: AnalyzeOptions = {}): Promise<Anal
   const intelByName = new Map<string, PackageIntel>();
   const noTypes: string[] = [];
   const libs = new Map(config.componentLibraries.map((l) => [l.package, l]));
-  if (ctx.source) {
+  if (source) {
     const targets = direct.filter((c) => c.dependencyType !== "dev" && !matchesAny(c.name, config.ignore));
     const results = await buildAllIntel(targets, {
-      source: ctx.source,
+      source,
       detector: adapter?.components,
       projectRoot: ctx.cwd,
       cacheDir: ctx.cacheDir ?? path.join(ctx.cwd, ".bumpscope", "cache"),
@@ -159,6 +166,11 @@ export async function analyze(ctx: Ctx, opts: AnalyzeOptions = {}): Promise<Anal
     if (failed.length) {
       complete = false;
       notes.push(`Tarballs unavailable for ${failed.length} package(s) (${failed.slice(0, 5).join(", ")}${failed.length > 5 ? ", …" : ""}); API/manifest evidence is missing for them.`);
+      for (const name of failed.slice(0, 5)) {
+        const c = changes.find((x) => x.name === name);
+        const why = c && ((c.to && source.failure?.(name, c.to)) || (c.from && source.failure?.(name, c.from)));
+        if (why) notes.push(`${name}: ${why}.`);
+      }
     }
   } else {
     notes.push("Package intel (API, props and manifest diff) skipped: no package source configured.");

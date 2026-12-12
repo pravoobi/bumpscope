@@ -122,7 +122,15 @@ export const ConfigSchema = z.object({
       artifacts: z.boolean().default(true),
     })
     .prefault({}),
-  network: z.object({ changelogs: z.boolean().default(true), osv: z.boolean().default(false), storybook: z.boolean().default(true) }).prefault({}),
+  network: z
+    .object({
+      changelogs: z.boolean().default(true),
+      osv: z.boolean().default(false),
+      storybook: z.boolean().default(true),
+      /** Packages whose names must not reach public services (OSV, @types lookups), in addition to those detected from a private registry. Globs. */
+      privatePackages: z.array(z.string()).default([]),
+    })
+    .prefault({}),
 });
 
 export type Config = z.output<typeof ConfigSchema>;
