@@ -1,5 +1,5 @@
 import { parse } from "yaml";
-import { addEdge, addVersion, emptyLockfile, type NormalizedLockfile } from "./types";
+import { addEdge, addOrigin, addVersion, emptyLockfile, type NormalizedLockfile } from "./types";
 
 const unquote = (s: string) => s.trim().replace(/^"(.*)"$/, "$1");
 const nameOfSpec = (spec: string) => {
@@ -12,11 +12,15 @@ const nameOfSpec = (spec: string) => {
 export function parseYarnClassic(text: string): NormalizedLockfile {
   const lock = emptyLockfile("yarn");
   let names: string[] = [];
+  let version: string | undefined;
+  const origin: { resolved?: string; integrity?: string } = {};
   let inDeps = false;
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim() || line.startsWith("#")) continue;
     if (!line.startsWith(" ")) {
       names = [...new Set(line.replace(/:$/, "").split(",").map(nameOfSpec))];
+      version = undefined;
+      origin.resolved = origin.integrity = undefined;
       inDeps = false;
       continue;
     }
@@ -25,7 +29,11 @@ export function parseYarnClassic(text: string): NormalizedLockfile {
     if (indent === 2) {
       inDeps = t === "dependencies:" || t === "optionalDependencies:";
       const m = /^version\s+"?([^"]+)"?$/.exec(t);
-      if (m) for (const n of names) addVersion(lock, n, m[1]!);
+      if (m) { version = m[1]!; for (const n of names) addVersion(lock, n, version); }
+      const r = /^(resolved|integrity)\s+"?([^"]+)"?$/.exec(t);
+      if (r) origin[r[1] as "resolved" | "integrity"] = r[2];
+      // `version` comes before `resolved`/`integrity` in a block; record after each so the last line wins.
+      if (version && (m || r)) for (const n of names) addOrigin(lock, n, version, origin.resolved, origin.integrity);
     } else if (indent === 4 && inDeps) {
       const dep = unquote(t.split(/\s+/)[0]!);
       for (const n of names) addEdge(lock, n, dep);
